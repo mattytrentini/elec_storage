@@ -69,3 +69,7 @@ The settings are constants at the top of the script:
 
 Each slot rises by `V_CLEAR` from back to front. A box hangs past the end of the
 rail, so it drops by that clearance and ends up level.
+
+## Licence
+
+[MIT](LICENSE)

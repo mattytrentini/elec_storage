@@ -16,17 +16,26 @@ right rail.
 | File (in `stl/`) | Purpose | Print size (mm) | PETG, if solid |
 |---|---|---|---|
 | `fit_test.stl` | 20 mm slice of one slot | 57 × 13 × 20 | |
-| `rail_left.stl` | Left end of a row | 221 × 43 × 94 | about 151 g |
-| `rail_double.stl` | Shared upright between two stacks | 221 × 83 × 94 | about 223 g |
-| `rail_right.stl` | Right end of a row | 221 × 43 × 94 | about 151 g |
+| `rail_left.stl` | Left end of a row | 221 × 43 × 94 | about 101 g |
+| `rail_double.stl` | Shared upright between two stacks | 221 × 83 × 94 | about 160 g |
+| `rail_right.stl` | Right end of a row | 221 × 43 × 94 | about 101 g |
 
 ## Printing
 
 1. Print `fit_test.stl` first and slide it onto the short side of a real box. If
    the fit is wrong, measure the box, change `BOX_H` and rebuild.
 2. Print the rails as exported: rear panel on the bed, no supports.
-3. Suggested settings: PETG (PLA can creep under load in a warm shed), 0.2 mm
-   layers, 4 perimeters, 20% infill.
+3. Use PETG if the rails will be somewhere warm; PLA can creep under load.
+
+PrusaSlicer 2.9.4 estimates for an MK3 with its stock `DRAFT` profiles
+(`0.30mm DRAFT @MK3`, or `0.40mm DRAFT @0.6 nozzle MK3`) and Generic filament:
+
+| Nozzle, filament | End rail | Double rail |
+|---|---|---|
+| 0.4 mm, PLA | 4 h 13 | 6 h 22 |
+| 0.4 mm, PETG | 4 h 17 | 6 h 29 |
+| 0.6 mm, PLA | 2 h 36 | 3 h 57 |
+| 0.6 mm, PETG | 3 h 11 | 4 h 52 |
 
 ## Mounting
 
@@ -65,6 +74,7 @@ The settings are constants at the top of the script:
 | `V_CLEAR` | Slot height minus box height |
 | `H_CLEAR` | Side-to-side play, set when mounting |
 | `SHELF_T` | Shelf thickness |
+| `WINDOW_WEB` | Material left beside each shelf around the windows |
 | `HOLE_OFFSET` | Screw distance from the upright; `BACK_W` should stay 8 mm larger |
 
 Each slot rises by `V_CLEAR` from back to front. A box hangs past the end of the

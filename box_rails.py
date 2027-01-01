@@ -39,6 +39,8 @@ BACK_T = 4.0
 SCREW_D = 4.5  # 8 gauge / 4 mm wood screw
 HEAD_D = 9.0
 HOLE_OFFSET = 32.0  # screw centre from the side panel; clears a 44 mm drill chuck past the shelves
+WINDOW_WEB = 7.0  # material left above and below each window, next to the shelves
+WINDOW_BRIDGE = 10.0  # flat far end of a side window as printed, between the 45 degree edges
 
 SLOT_H = BOX_H + V_CLEAR
 PITCH = SLOT_H + SHELF_T
@@ -95,6 +97,23 @@ def brace(z: float) -> cq.Workplane:
     return cq.Workplane().add(solid)
 
 
+def cut_windows(rail: cq.Workplane) -> cq.Workplane:
+    """Opens the side and rear panels between shelves to save print time.
+
+    The side window's far edge is a 45 degree roof as printed, so needs no support.
+    """
+    y0, y1 = BACK_T + 10, BACK_T + RAIL_DEPTH - 8
+    for i in range(SLOTS):
+        z0 = i * PITCH + SHELF_T + WINDOW_WEB
+        z1 = (i + 1) * PITCH - WINDOW_WEB
+        roof = (z1 - z0 - WINDOW_BRIDGE) / 2
+        pts = [(y0, z0), (y1 - roof, z0), (y1, z0 + roof), (y1, z1 - roof), (y1 - roof, z1), (y0, z1)]
+        side = cq.Workplane("YZ", origin=(-PANEL_T, 0, 0)).polyline(pts).close().extrude(PANEL_T)
+        back = cq.Workplane("XY").box(HOLE_OFFSET - 16, BACK_T, z1 - z0, centered=False)
+        rail = rail.cut(side).cut(back.translate((6, 0, z0)))
+    return rail
+
+
 def left_rail() -> cq.Workplane:
     height = rail_height(SLOTS, V_CLEAR)
 
@@ -103,6 +122,7 @@ def left_rail() -> cq.Workplane:
     rail = channel(SLOTS, RAIL_DEPTH, V_CLEAR).translate((0, BACK_T, 0)).union(back)
     for z in (0.0, SLOTS * PITCH):  # bottom and top shelves
         rail = rail.union(brace(z))
+    rail = cut_windows(rail)
 
     for z in SCREW_Z:
         # Countersunk flush, so the box seats flat against the rear panel.
